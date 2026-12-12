@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 180">
+<defs>
+ <linearGradient id="f" x2=".2" y2="1"><stop stop-color="#fff"/><stop offset="1" stop-color="#c1cdd3"/></linearGradient>
+ <linearGradient id="s" x2="1" y2=".4"><stop stop-color="#788892"/><stop offset="1" stop-color="#b2bdc5"/></linearGradient>
+ <filter id="b"><feGaussianBlur stdDeviation="6"/></filter>
+</defs>
+<path d="M26 143l174 25 97-27-193-19z" fill="#435168" opacity=".5" filter="url(#b)"/>
+<path d="M30 48l67-33 185 18q7 1 7 10l-70 36z" fill="url(#f)"/>
+<path d="M215 68l73-31v88q0 6-5 7l-68 29z" fill="url(#s)"/>
+<path d="M29 47l190 20v94L34 140q-6 0-6-6V55z" fill="url(#f)"/>
+<path d="M53 46l48-24 136 13-48 25z" fill="#38404a"/>
+<path d="M54 46l48-21 132 12-45 23z" fill="#798594"/>
+<path d="M100 25v13L63 46z" fill="#b6c4ca"/>
+<path d="M100 25l131 12-23 12-108-11z" fill="#191d26"/>
+<path d="M34 60l180 19v46L34 104z" fill="#151a23"/>
+<path d="M41 65l165 18v25L41 90z" fill="#333b46"/>
+<path d="M34 104l181 20v10L34 114z" fill="#cbd5dc"/>
+<path d="M47 95l151 17v35L47 130z" fill="url(#f)" stroke="#aab8c1"/>
+<path d="M47 95l33-5 116 13 2 9z" fill="#fff"/>
+<path d="M85 99l72 8v5l-72-8z" fill="#737d86"/>
+<path d="M217 61l42-20 11 1-42 20z" fill="#78818b"/>
+<circle cx="230" cy="58" r="2" fill="#8ff3da"/>
+<path d="M234 104l39-17m-39 22 39-17m-39 22 39-17m-39 22 39-17m-39 22 39-17m-39 22 39-17" stroke="#606a72" stroke-width="2"/>
+</svg>
