@@ -7,6 +7,8 @@ sw.js
 art/mark.svg
 art/controller.svg
 art/printer.svg
-staples.js
+actors.js
+saved.js
+finder.js
 search.js
 art/district.svg

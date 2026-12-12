@@ -158,6 +158,8 @@ def exercise_search(browser, url, width):
     check_private()
     page.fill('#access',token)
     click('#demo')
+    click('#matches article:first-child summary')
+    click('#matches article:first-child [data-inspect]')
     assert not page.locator('#access').count()
     assert 'Nov 7, 2026' in page.inner_text('.meta')
     shot('desk')
@@ -184,7 +186,7 @@ def exercise_search(browser, url, width):
     assert calls[0][3]==dict(postalCode='N6A 1A1',radiusKm=25,clearanceOnly=True,onlyInStock=True,
                              maxProducts=40,maxStores=5,maxItems=20,sortBy='discount',mode='full')
     assert calls[-1][2]['limit']==['20']
-    assert 'Partial' in page.inner_text('#lookup')
+    assert 'Partial' in page.inner_text('#finder')
     assert page.locator('#matches input').count()==2
     assert not page.locator('#matches img').count()
     assert '3 units' in page.inner_text('#matches')
@@ -214,6 +216,7 @@ def exercise_search(browser, url, width):
     click('#done')
     page.wait_for_timeout(2650)
     assert len(calls)==4
+    click('[data-act="desk"]')
     for mode,expected,count in [('empty','No eligible rows',2),('denied','permission',1),
                                  ('failed','failed',1),('redirect','interrupted',1),
                                  ('reflect','unsafe',1),('row-reflect','unsafe',2),
@@ -226,6 +229,7 @@ def exercise_search(browser, url, width):
         assert len(calls)==before+count, mode
         check_private()
         click('#done')
+        click('[data-act="desk"]')
         assert 'mockDataset' in page.inner_text('.own')
     assert not errors
     context.close()

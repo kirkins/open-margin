@@ -1,7 +1,7 @@
 // Update the revision whenever any file in the shell changes.
 const prefix = 'open-margin:' + self.registration.scope + ':';
-const cacheName = prefix + '6';
-const shell = ['./','./index.html','./style.css','./samples.js','./logic.js','./app.js','./staples.js','./search.js',
+const cacheName = prefix + '8';
+const shell = ['./','./index.html','./style.css','./samples.js','./logic.js','./app.js','./actors.js','./saved.js','./finder.js','./search.js',
   './art/district.svg','./art/mark.svg','./art/controller.svg','./art/printer.svg'];
 const assets = new Set(shell.map(path => new URL(path,self.registration.scope).href));
 self.addEventListener('install', event => {

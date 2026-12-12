@@ -1,12 +1,14 @@
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
-const { plan, filterRows, limit, cap, start, SearchError } = require('../staples');
+const { plan, filterRows, prepare, catalog, quote, SearchError } = require('../actors');
+const {limit,start} = catalog.staples;
+const {cap} = quote(['staples']);
 const { staples } = require('../logic');
 
 test('postal format, radii and immutable request', () => {
   for (const bad of ['','A1', '12345','X9Q 2A1','M5V 3L9&debug=1']) assert.equal(plan(bad,25),null);
   for (const bad of [0,11,'50',Infinity]) assert.equal(plan('M5V3L9',bad),null);
-  const input = plan(' k1p-1j1 ',50);
+  const input = prepare('staples',plan(' k1p-1j1 ',50)).input;
   assert.equal(input.postalCode,'K1P 1J1');
   assert.ok(Object.isFrozen(input));
   assert.equal(input.mode,'full');
@@ -29,9 +31,9 @@ test('filter by newest valid SKU-store observation before testing stock and clea
   const latest = {...row,quantity:0,stockStatus:'out_of_stock',observedAt:'2026-11-07T18:00:00Z'};
   const other = {...row,storeId:'9'};
   const out = filterRows([latest,row,other,{...row,sku:'4',clearance:null},
-    {...row,sku:'5',changeType:'gone'},null,{...row,currency:'USD'}], staples);
+    {...row,sku:'5',changeType:'gone'},null,{...row,currency:'USD'}], 'staples');
   assert.deepEqual(out,{items:[staples(other)],duplicates:1,skipped:5});
-  assert.throws(()=>filterRows(null,staples),SearchError);
+  assert.throws(()=>filterRows(null,'staples'),SearchError);
   const many = Array.from({length:25},(_,i)=>({...row,sku:String(i)}));
-  assert.equal(filterRows(many,staples).items.length,20);
+  assert.equal(filterRows(many,'staples').items.length,20);
 });

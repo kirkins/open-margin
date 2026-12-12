@@ -59,6 +59,9 @@ def exercise(browser, url, width):
     assert p.is_visible('#access') and not p.input_value('#access')
     shot('welcome')
     click('#demo')
+    shot('demo-results')
+    click('#matches article:first-child summary')
+    click('#matches article:first-child [data-inspect]')
     contains('.gap', '$70.03')
     shot('local')
     click('[data-match="Reject"]')
@@ -113,6 +116,8 @@ def exercise(browser, url, width):
     upload(json.dumps([row, dict(row,currency='USD'), None]))
     p.get_by_text('1 valid CAD rows',exact=False).wait_for()
     click('#load')
+    click('#matches article:first-child summary')
+    click('#matches article:first-child [data-inspect]')
     contains('.own','Store 67')
     assert not p.locator('.own img').count()
     assert p.input_value('[data-key="buy"]') == '49.96'
