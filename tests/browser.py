@@ -9,11 +9,12 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 PREFIX = '/open-margin/'
+ASSETS = set((ROOT / 'site-files.txt').read_text().splitlines())
 
 
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
-        if not self.path.startswith(PREFIX):
+        if not self.path.startswith(PREFIX) or self.path[len(PREFIX):] not in ASSETS | {''}:
             return self.send_error(404)
         self.path = self.path[len(PREFIX)-1:]
         return super().do_GET()
@@ -35,7 +36,10 @@ def exercise(browser, url, width):
     p.on('pageerror', lambda err: errors.append(str(err)))
     context.on('request', lambda r: errors.append(r.url) if not r.url.startswith(url) else None)
     p.goto(url)
-    p.evaluate('navigator.serviceWorker.ready.then(() => true)')
+    p.wait_for_function("navigator.serviceWorker.ready.then(r => r.scope === location.href)")
+    cached = p.evaluate("""async () => (await Promise.all((await caches.keys()).map(async key =>
+        (await (await caches.open(key)).keys()).map(req => req.url)))).flat()""")
+    assert set(cached) == {url + name for name in (ASSETS - {'sw.js'}) | {''}}
     context.set_offline(True)
     p.reload()
     click = p.click

@@ -1,16 +1,12 @@
 # Open Margin
 
-Open Margin is an offline buying desk for local clearance and import sourcing. Check a model match, work back from your own resale estimate or compare the delivered cost of supplier variants. Shortlist an item to export the evidence and your assumptions.
+Open Margin helps you compare clearance prices and supplier offers in your browser. Check a model match, estimate your maximum buy price and export a shortlist.
 
-## Run locally
+**Planned demo · not yet live** — [kirkins.github.io/open-margin/](https://kirkins.github.io/open-margin/)
 
-Open `index.html` directly from the unzipped folder. No build, account, key or package installation is needed. Browser storage for local files varies. For persistent local use, serve the repository from its root.
+Once published, open the link and choose **Local clearance** or **Import sourcing**. No installation, account or API key is required. The first successful load caches the desk for offline use at the same address.
 
-```sh
-python3 -m http.server 8000 --bind 127.0.0.1
-```
-
-Open [the local desk](http://127.0.0.1:8000/). The static files also work at a relative path such as `/open-margin/`. Keep the trailing slash. On localhost or HTTPS, a service worker caches the app after the first successful online load. Reopen the same address offline. When changing the app shell, update the revision in `sw.js`. Existing visitors should load once online, close all tabs for the app and reopen to activate the new cache.
+The demo uses dated examples, your manual entries and files you choose. Calculations and imports run locally. Any future live searches would be a separate, opt-in feature funded by the user, with costs disclosed before a run. This version collects no tokens and makes no API calls.
 
 ## Try the desk
 
@@ -45,6 +41,20 @@ The bundled facts in `samples.js` come from these archived observations. Illustr
 | 1688 Bluetooth audio · 2026-11-22 · CNY | `1688-supplier-vetting-2026-11-22.json`, revision `21ec8dc20f62e0434c3ea7a2ef063e918056539c`, run `JchNeYpzCFs23wFfi`, dataset `bAY055crEZpwrIFwi`. Offers `950407086235` and `972520539129` lack SKU-level prices. |
 
 The samples do not establish resale demand, product equivalence, quality, authenticity or current availability. Product links open external sites only when clicked. There are no analytics or background marketplace requests. Inputs and shortlists use browser local storage when available, accessible to other scripts on the same origin. Prefer a private device and a dedicated origin. Use **Data & privacy → Clear desk** to remove saved entries. Downloaded CSVs remain on disk.
+
+## Local development and offline fallback
+
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local desk](http://127.0.0.1:8000/). For a fully offline fallback, extract the repository ZIP and open `index.html` directly. Browser storage for local files varies.
+
+## Publishing to GitHub Pages
+
+The [Pages workflow](.github/workflows/pages.yml) runs only on public repositories from `main`. It archives the [listed app files](site-files.txt) directly from the triggering Git commit and adds `revision.txt` with the full commit ID. No build step runs. Keep paths relative to `/open-margin/`.
+
+1. Review the app, sample data and repository history before making the repository public. Run the tests below. When runtime files change, update the cache revision in `sw.js` and keep its shell list and `site-files.txt` in sync.
+2. After the owner approves publication and the repository is public, select **Settings → Pages → Source → GitHub Actions**. Run **Deploy Open Margin to Pages** manually on `main`. Subsequent pushes to `main` trigger the workflow automatically.
+3. Confirm a successful `github-pages` deployment. Check that `/open-margin/revision.txt` matches the deployed commit. Open the demo in a fresh browser, test both workflows, then reload offline. Update the demo status above after verification.
+
+Existing visitors can pick up a new cache by loading online, closing all tabs for the app and reopening it.
 
 ## Tests
 
