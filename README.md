@@ -2,11 +2,11 @@
 
 Open Margin helps you compare clearance prices and supplier offers in your browser. Check a model match, estimate your maximum buy price and export a shortlist.
 
-**Planned demo · not yet live** — [kirkins.github.io/open-margin/](https://kirkins.github.io/open-margin/)
+**[Open the live demo](https://kirkins.github.io/open-margin/)**
 
-Once published, open the link and choose **Try demo · London, ON** for the November 7, 2026 examples. No installation, account or API key is required for the demo. The first successful load caches the desk for offline use at the same address.
+Choose **Try demo · London, ON** to explore the November 7, 2026 examples. No account, installation or API key is required. After the first successful load, you can reopen the desk offline at the same address.
 
-The demo uses dated examples, your manual entries and files you choose. Calculations and imports run locally. The welcome screen offers an optional paid Staples Canada lookup using your own Apify account. Opening the app, reviewing a search and using the calculators never start a run.
+The demo, manual entries, file imports and calculations run in your browser. Only a confirmed Staples Canada search starts a paid Apify run. For a live search, use a dedicated scoped token on a [local copy](#local-development-and-offline-fallback) you trust. [GitHub advises against sensitive transactions on Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Never paste your account's unrestricted token.
 
 ## Try the desk
 
@@ -72,9 +72,9 @@ From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and
 
 The [Pages workflow](.github/workflows/pages.yml) runs only on public repositories from `main`. It archives the [listed app files](site-files.txt) directly from the triggering Git commit and adds `revision.txt` with the full commit ID. No build step runs. Keep paths relative to `/open-margin/`.
 
-1. Review the app, sample data and repository history before making the repository public. Run the tests below. When runtime files change, update the cache revision in `sw.js` and keep its shell list and `site-files.txt` in sync.
-2. After the owner approves publication and the repository is public, select **Settings → Pages → Source → GitHub Actions**. Run **Deploy Open Margin to Pages** manually on `main`. Subsequent pushes to `main` trigger the workflow automatically.
-3. Confirm a successful `github-pages` deployment. Check that `/open-margin/revision.txt` matches the deployed commit. Open the demo in a fresh browser, test both workflows, then reload offline. Update the demo status above after verification.
+Pushes to `main` trigger deployment. Review the changes and run the tests below first. When runtime files change, update the cache revision in `sw.js` and keep its shell list and `site-files.txt` in sync.
+
+After a [successful deployment](https://github.com/kirkins/open-margin/actions/workflows/pages.yml), compare [revision.txt](https://kirkins.github.io/open-margin/revision.txt) with the deployed commit. Open the site in a fresh browser, test both demo workflows and reload offline.
 
 Existing visitors can pick up a new cache by loading online, closing all tabs for the app and reopening it.
 
