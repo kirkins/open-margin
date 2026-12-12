@@ -4,18 +4,21 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://api.apify.com; worker-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
   <title>Open Margin · Buying desk</title>
   <link rel="icon" href="./art/mark.svg">
   <link rel="stylesheet" href="./style.css">
   <script defer src="./samples.js"></script>
   <script defer src="./logic.js"></script>
+  <script defer src="./staples.js"></script>
   <script defer src="./app.js"></script>
+  <script defer src="./search.js"></script>
 </head>
 <body>
   <header><div class="wrap" id="top"></div></header>
   <main class="wrap" id="desk"><noscript>Enable JavaScript to use the offline calculator.</noscript></main>
   <dialog aria-labelledby="modalTitle"></dialog>
+  <dialog id="lookup" aria-labelledby="lookupTitle"></dialog>
   <div id="toast" role="status"></div>
 </body>
 </html>

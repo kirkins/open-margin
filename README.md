@@ -6,7 +6,7 @@ Open Margin helps you compare clearance prices and supplier offers in your brows
 
 Once published, open the link and choose **Local clearance** or **Import sourcing**. No installation, account or API key is required. The first successful load caches the desk for offline use at the same address.
 
-The demo uses dated examples, your manual entries and files you choose. Calculations and imports run locally. Any future live searches would be a separate, opt-in feature funded by the user, with costs disclosed before a run. This version collects no tokens and makes no API calls.
+The demo uses dated examples, your manual entries and files you choose. Calculations and imports run locally. **Search Staples** is an optional paid lookup using your own Apify account. Opening the app, reviewing a search and using the calculators never start a run.
 
 ## Try the desk
 
@@ -15,9 +15,29 @@ The demo uses dated examples, your manual entries and files you choose. Calculat
 - **Import sourcing** compares 1688 offers using one quantity. Select a variant and check its historical stock and minimum order. Listings without SKU prices require a manual CNY quote. No offer-level range or tier substitutes for a missing SKU price. Enter total CNY freight, agent fees, duty and tax, and other costs for the order. Each offer, variant and quantity keeps its own inputs. Goods plus those costs gives order cash required. Divide by quantity for landed unit cost. An optional shared CAD-per-CNY rate converts total cash before dividing. Amounts round to the nearest cent. Verify quantity pricing and terms directly.
 - **Shortlist** tracks the latest state of each item or offer, including the currently selected variant and quantity. Export CSV to preserve a point-in-time comparison. Text cells are quoted, line breaks normalized and formula prefixes guarded. Keep exports private if they contain your notes.
 
+## Optional Staples search
+
+1. Open **Local clearance → Search Staples** on HTTPS or localhost. Choose a Canadian postal code and radius, then **Review search cost**. Expand **Exact request to Apify** to inspect the input and limits. Edit or close at no charge.
+2. Use a trusted copy. If you need an account, [sign up for Apify](https://apify.com/sign-up?fpr=automatic&fp_sid=open-margin). This optional referral may earn us a commission. We also earn from paid use of our actor.
+3. In [Apify Console → Settings → API & Integrations](https://console.apify.com/settings/integrations), choose **Create a new token**. Enable [Limit token permissions](https://docs.apify.com/account/api-tokens/limited-permissions). Under resource-specific permissions grant **Run** only for `automatic/staples-ca-store-stock`. Enable **Allow this token to access default run storages** to read results. This also grants write access to those storages. Create and copy the dedicated token.
+4. Paste it in **Apify token**. Review the charge, check the authorization box and choose **Start one run**. The actor uses your postal code for the Staples lookup. Apify retains the run, input and dataset according to your account settings.
+5. Review the returned rows and add only the ones you want. The app keeps the newest valid observation per SKU and store within that response, requires explicit clearance and positive stock, and excludes missing or non-CAD prices. A result is a dated observation. A limited or empty search cannot establish that nothing is available. Verify the in-store price. Selected items carry run and dataset IDs into the desk and CSV. Treat those IDs as private. Revoke the token after use.
+
+### Charges and interruption
+
+The [Staples actor](https://apify.com/automatic/staples-ca-store-stock/input-schema) checks up to 40 products at up to five stores and returns up to 20 product-store rows. At the [Free event rates](https://apify.com/automatic/staples-ca-store-stock/pricing) checked December 12, 2026, one start at 512 MB costs US$0.005 even if empty. Each delivered row adds US$0.00075, for US$0.02 at 20 rows. Prices and plan discounts can change.
+
+The [run request](https://docs.apify.com/api/v2/actors-runs-post) fixes `maxTotalChargeUsd=0.02`, a 300-second timeout and `restartOnError=false`. **The cap covers the actor run only.** After success the app reads the dataset once. Apify bills [post-run dataset access](https://docs.apify.com/actors/store#pricing-models) separately. Filtering or discarding results does not undo charges. See [Apify runs](https://console.apify.com/actors/runs) for actual usage.
+
+A confirmation permits one start request, status checks for that run, and one result read on success. There are no schedules or automatic retries. **Stop waiting & clear token** cancels browser requests. A submitted run can continue and incur charges. Check or abort it in Console before deciding whether to start another run, including after a connection error.
+
+### Token handling
+
+The token stays in memory for one search. Clear it before submission with **Clear token**, edit the location, close the dialog or reload. Submission clears the field immediately. Requests use only the Authorization header at `https://api.apify.com`, omit cookies, refuse redirects and bypass caching. The service worker handles only listed static assets. The app excludes the token from URLs, logs, storage and exports. Extensions, compromised scripts and password managers can observe browser input. Use a dedicated limited token on a copy you trust, and decline any offer to save it.
+
 ## Load your Staples export
 
-Choose **Load JSON** and select a JSON array exported from [Staples Canada Store Stock](https://apify.com/automatic/staples-ca-store-stock). The app reads an existing file locally. It never starts an actor or requests credentials.
+Choose **Load JSON** and select a JSON array exported from [Staples Canada Store Stock](https://apify.com/automatic/staples-ca-store-stock). The file importer works entirely locally and needs no credentials.
 
 Each accepted row becomes a separate item under **My items**, including separate stores for the same SKU. Use a file up to 5 MB with up to 500 valid rows. Review the accepted and skipped counts before adding.
 
@@ -40,11 +60,11 @@ The bundled facts in `samples.js` come from these archived observations. Illustr
 | London, Ontario · 2026-11-07 · CAD | `clearance-london-2026-11-07.json`, revision `0257060543304e857cf2869b8f50523b0d4c57f9`, Staples SKUs `3125541` and `3002432`. Amazon.ca supplied the controller title candidate. Google Shopping surfaced the printer offer attributed to Amazon CA. Neither has a confirmed shared product identifier. |
 | 1688 Bluetooth audio · 2026-11-22 · CNY | `1688-supplier-vetting-2026-11-22.json`, revision `21ec8dc20f62e0434c3ea7a2ef063e918056539c`, run `JchNeYpzCFs23wFfi`, dataset `bAY055crEZpwrIFwi`. Offers `950407086235` and `972520539129` lack SKU-level prices. |
 
-The samples do not establish resale demand, product equivalence, quality, authenticity or current availability. Product links open external sites only when clicked. There are no analytics or background marketplace requests. Inputs and shortlists use browser local storage when available, accessible to other scripts on the same origin. Prefer a private device and a dedicated origin. Use **Data & privacy → Clear desk** to remove saved entries. Downloaded CSVs remain on disk.
+The samples do not establish resale demand, product equivalence, quality, authenticity or current availability. Product links open external sites only when clicked. There are no analytics or background marketplace requests. Desk entries and shortlists use browser local storage when available, accessible to other scripts on the same origin. Prefer a private device and a dedicated origin. Use **Data & privacy → Clear desk** to remove saved entries. Downloaded CSVs remain on disk.
 
 ## Local development and offline fallback
 
-From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local desk](http://127.0.0.1:8000/). For a fully offline fallback, extract the repository ZIP and open `index.html` directly. Browser storage for local files varies.
+From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local desk](http://127.0.0.1:8000/). For a fully offline fallback, extract the repository ZIP and open `index.html` directly. Browser storage for local files varies. Live search is disabled on local files.
 
 ## Publishing to GitHub Pages
 
@@ -61,8 +81,9 @@ Existing visitors can pick up a new cache by loading online, closing all tabs fo
 Run unit checks with a current Node.js release. The optional browser suite needs Python 3, Python Playwright and installed Google Chrome. It uses an isolated headless profile and an ephemeral loopback server under `/open-margin/`. It disconnects after the initial load and checks offline reload, storage migration, calculator flows, JSON validation, escaping and CSV download on desktop and mobile layouts.
 
 ```sh
-node --test tests/logic.test.js
-python3 tests/browser.py
+node --test tests/*.test.js
+python3 -B tests/browser.py
+python3 -B tests/search_browser.py
 ```
 
-Pass an existing directory as the final argument to `tests/browser.py` to save screenshots. Test-only inputs exercise arithmetic and validation. They are separate from the shipped observations.
+The search suite intercepts API requests, blocks external DNS and uses a generated test string. It checks the cap, request counts, cancellation, credential handling, filtering, deduplication and export. Live Apify execution and billing have not been tested. Pass an existing directory to either browser script to save screenshots. Test-only inputs exercise arithmetic and validation. They are separate from the shipped observations.

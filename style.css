@@ -211,3 +211,49 @@ button:disabled { opacity:.5; cursor:default }
   .meta .badge { margin-left:1px }
   .meta i { margin:0 1px }
 }
+
+/* Optional, single-run Staples search */
+#lookup { width:min(510px,94vw); max-height:92dvh; overscroll-behavior:contain }
+#lookupTitle:focus { outline:none }
+#lookup .row { gap:6px; flex-wrap:wrap }
+#lookup a,.quote a { display:inline-flex; color:var(--green); font-size:13px; vertical-align:middle }
+#lookup .secondary { margin:16px auto 0; color:var(--quiet); font-size:13px }
+#lookup .full { margin-top:2px }
+.source-strip { display:flex; gap:8px; align-items:center; flex-wrap:wrap; font-size:14px }
+.source-strip :last-child { margin-left:auto }
+.source-strip button,.selection button,#erase { color:var(--green); font-size:13px }
+.location { display:grid; grid-template-columns:1.5fr 1fr; gap:15px }
+#lookup label { margin:0 }
+#postal,#access { height:44px; border-radius:9px; border:1px solid #bfcfc8; padding:0 11px; font-size:16px; width:100% }
+#postal { text-transform:uppercase }
+#lookup select { height:44px }
+#location-error:not(:empty),#lookup .caution { color:#8e420a; margin-top:8px }
+.quote { margin:16px 0; padding:14px 16px; background:var(--mint); color:#035943; border-radius:12px; font-size:14px }
+.quote strong { font-size:20px; letter-spacing:-.5px }
+.quote small { margin-top:4px; color:#315d51 }
+.quote .row:last-child { margin-top:9px }
+#lookup summary { color:var(--green); font-size:14px }
+#lookup details { margin:10px 0 }
+#lookup pre { white-space:pre-wrap; overflow-wrap:anywhere; background:#f1f5f4; border-radius:8px; padding:12px; font-size:12px }
+#lookup ol { padding-left:20px; color:var(--quiet) }
+#lookup li { margin:9px 0 }
+.token-row { display:grid; grid-template-columns:1fr auto; align-items:center; gap:7px; margin:15px 0 6px; padding-top:14px; border-top:1px solid var(--line) }
+#access { grid-column:1/-1 }
+#lookup .consent,#matches label { display:flex; align-items:flex-start; gap:11px; padding:15px 0; cursor:pointer }
+#lookup input[type=checkbox] { accent-color:var(--green); width:18px; height:18px; margin:1px 0; flex:none }
+#lookup .selection { margin:20px 0 5px }
+#matches { overflow-y:auto; max-height:38dvh; margin-bottom:14px }
+#matches label { padding:13px 5px; border-top:1px solid var(--line); font-size:14px }
+#matches label:has(:checked) { background:#eff9f4 }
+#matches span { flex:1; min-width:0 }
+#matches small { margin-top:3px; font-size:12px }
+.dataset { margin-top:12px; text-align:center }
+@media(max-width:550px) {
+  .page-title .tools { display:grid; grid-template-columns:1fr 1fr }
+  [data-act=search] { grid-column:1/-1 }
+  #lookup { padding:18px }
+  #lookup h2 { font-size:19px }
+  #lookup .quote { padding:10px 12px; margin:12px 0 }
+  .quote strong { font-size:18px }
+  #lookup .source-strip a { margin-left:0 }
+}

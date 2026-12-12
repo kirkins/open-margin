@@ -7,3 +7,5 @@ sw.js
 art/mark.svg
 art/controller.svg
 art/printer.svg
+staples.js
+search.js

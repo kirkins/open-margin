@@ -1,6 +1,7 @@
 'use strict';
 
 const paths = {
+  search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
   store:'M3 10v11h18V10M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM9 21v-6h6v6',
   box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4.5l9 5V13',
   bookmark:'M5 4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v18l-7-5-7 5z',
@@ -74,7 +75,7 @@ function persist() {
     localStorage.removeItem('open-margin.v1');
     persistent = true;
   } catch { persistent = false; }
-  $('#privacy').textContent = persistent ? 'Local storage only · No live lookups' : 'Session only · Storage unavailable';
+  $('#privacy').textContent = persistent ? 'Saved locally · Live search is optional' : 'Session only · Storage unavailable';
   $('#storage').textContent = persistent ? 'On this device' : 'Session only · storage unavailable';
 }
 let timer;
@@ -101,11 +102,12 @@ function render() {
     <div class="page-title">
       <div><h1>${imp ? 'Supplier comparison' : 'Buying desk'}</h1>
       <div class="meta">${icon(imp?'headphones':'pin')}${esc(meta[0])}
-        ${meta[1] ? `<i></i>${icon('date')}${esc(meta[1])} <span class="badge">Snapshot</span>` : ''}
+        ${meta[1] ? `<i></i>${icon('date')}${esc(meta[1])} <span class="badge">${item.runId?'Apify run':item.own?'Imported':'Sample'}</span>` : ''}
       </div></div>
       ${imp ? field('quantity','Order quantity',state.quantity,'Units','') :
-        `<div class="actions"><button class="outline" data-act="upload">${icon('upload')}Load JSON</button>
-        <button class="primary" data-act="add">${icon('plus')}Add item</button></div>`}
+        `<div class="actions tools"><button class="outline" data-act="upload">${icon('upload')}Load JSON</button>
+        <button class="outline" data-act="add">${icon('plus')}Add item</button>
+        <button class="primary" data-act="search">${icon('search')}Search Staples</button></div>`}
     </div>
     <div class="workspace">
       ${imp ? suppliers(item) : localPanel(item)}
@@ -117,7 +119,7 @@ function render() {
           ${icon(bookmarked(item)?'check':'bookmark')}${bookmarked(item)?'Shortlisted':'Add to shortlist'}</button>
       </section>
     </div>
-    <footer><span>${icon('lock')}<span id="privacy">Local storage only · No live lookups</span></span><button data-act="about">Data &amp; privacy</button></footer>`;
+    <footer><span>${icon('lock')}<span id="privacy">Saved locally · Live search is optional</span></span><button data-act="about">Data &amp; privacy</button></footer>`;
   refresh();
 }
 
@@ -167,6 +169,8 @@ function myItem(i) {
     ${i.stores ? `<p>Staples SKU ${esc(i.sku)} · Online price ${money(cents(i.price))} CAD</p>${stock(i)}
       <p>Observed ${esc(i.date)}</p>` : `<p>${esc(i.notes)}</p>`}
     <p>No comparison or verified sale supplied. Check the exact model, condition and selling costs before relying on your estimate.</p>
+    ${i.runId ? `<div class="quote">${link('https://console.apify.com/view/runs/'+encodeURIComponent(i.runId),'Run '+esc(i.runId))}
+      <small>Dataset ${esc(i.datasetId)} · Staples clearance${i.partial?' · Partial results possible':''}</small></div>` : ''}
     <button class="outline" data-act="remove">Remove item</button></div>`;
 }
 
@@ -318,7 +322,8 @@ function exportRow(id) {
       checks:o.issue || 'Verify exact variant, quantity, stock, price and all order costs' };
   }
   const o = margin.local(v);
-  return { ...base, city:i.city ?? (i.own?'':'London, Ontario'), sku:i.sku, stores:i.stores?.join(' / '),
+  return { ...base, run_id:i.runId, dataset_id:i.datasetId, coverage:i.runId?(i.partial?'Potentially partial':'Limited search'):'',
+    city:i.city ?? (i.own?'':'London, Ontario'), sku:i.sku, stores:i.stores?.join(' / '),
     online_cad:i.price, comparison:i.ask?compare(i):'', ask_cad:i.ask, comparison_url:i.compareUrl,
     title_match_review:i.ask?v.match:'', buy_cad:v.buy, expected_cad:v.sale, fees_cad:v.fees,
     shipping_cad:v.shipping, tax_cad:v.tax, travel_cad:v.travel, returns_cad:v.returns, other_cad:v.other,
@@ -348,9 +353,10 @@ function download() {
 
 function drop(id) { state.saved = state.saved.filter(k=>k!==id); }
 function about() {
-  dialog('Data &amp; privacy',`<p>Staples Canada store counts and online prices were recorded on November 7, 2026 in London, Ontario. Amazon.ca and Google Shopping are title leads only. External links open current sites.</p>
+  dialog('Data &amp; privacy',`<p>The sample Staples Canada store counts and online prices were recorded on November 7, 2026 in London, Ontario. Amazon.ca and Google Shopping are title leads only. External links open current sites.</p>
   <p>1688 offers were recorded on November 22, 2026. Order expenses are in CNY. The same quantity and optional CAD exchange rate apply to all offers. Each quantity and SKU has its own order costs.</p>
-  <p>Inputs and shortlists stay in this browser when storage is available. Use a private device. Clearing the desk removes your items, shortlist and estimates.</p>
+  <p>Only a confirmed Staples search sends your postal code to Apify for the retailer lookup. Apify retains the run and results. The token stays in memory for that search. The samples and file imports need no token.</p>
+  <p>Desk entries and shortlists stay in this browser when storage is available. Use a private device. Clearing the desk removes your items, shortlist and estimates.</p>
   <button class="outline" data-act="clear">Clear desk…</button>`);
 }
 function confirmDelete(all) {
@@ -359,7 +365,7 @@ function confirmDelete(all) {
 }
 document.addEventListener('click',e=>{
   const btn = e.target.closest('button');
-  if (!btn || btn.closest('form')) return;
+  if (!btn || btn.closest('form') || e.composedPath().includes($('#lookup'))) return;
   const { act, view, item, match, open, drop:remove } = btn.dataset;
   const i = current(), v = form(i);
   if (view) state.view = view;
@@ -375,6 +381,7 @@ document.addEventListener('click',e=>{
     case 'close': return modal.close();
     case 'add': return newItem();
     case 'upload': return upload();
+    case 'search': return clearance.open();
     case 'list': return shortlist();
     case 'export': return download();
     case 'about': return about();
