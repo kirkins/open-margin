@@ -12,7 +12,10 @@ const clearance = (() => {
 
   function clearField() {
     const field = $('#access');
-    if (field) field.value = '';
+    if (field) {
+      field.value = '';
+      $('#erase').hidden = true;
+    }
   }
   function close() {
     clearField();
@@ -25,7 +28,6 @@ const clearance = (() => {
   window.addEventListener('pagehide',close);
 
   function show(title,body) {
-    clearField();
     panel.innerHTML = `<div class="row"><h2 id="lookupTitle" tabindex="-1">${title}</h2>
       <button id="dismiss" aria-label="Close">${icon('close')}</button></div>${body}`;
     $('#dismiss').onclick = close;
@@ -34,43 +36,101 @@ const clearance = (() => {
     $('#lookupTitle').focus({preventScroll:true});
   }
 
-  function setup(input) {
-    if (!isSecureContext || location.protocol==='file:' || !AbortSignal.any || !AbortSignal.timeout) {
-      show('Live search unavailable','<p>Use a current browser on HTTPS or localhost for live searches. The examples and file import work offline.</p>');
-      return;
+  function desk(demo = false) {
+    clearField();
+    if (demo) {
+      state.view = 'local';
+      state.local = samples.local[0].id;
     }
-    show('Find local clearance',`
-      <div class="source-strip">${icon('store')}<b>Staples Canada</b><span class="badge">Via Apify</span></div>
-      <p>Check up to 40 clearance products at up to five nearby stores. Review up to 20 in-stock listings, sorted by discount.</p>
+    render();
+    window.scrollTo(0,0);
+  }
+
+  function setup() {
+    const available = isSecureContext && location.protocol!=='file:' && AbortSignal.any && AbortSignal.timeout;
+    document.body.classList.add('welcome');
+    $('#top').innerHTML = `
+      <div class="brand"><img src="./art/mark.svg" alt="">Open Margin</div>
+      <button id="resume">${hasDesk?'Resume desk':'Open desk'} ${icon('arrow')}</button>`;
+    $('#desk').innerHTML = `<section id="welcome" class="card" aria-labelledby="intro">
+      <div class="shop">${icon('store')} Staples Canada</div>
+      <h1 id="intro">Find local clearance</h1>
+      <p>Check stock near you, then work out what you can pay after fees, shipping and your target profit.</p>
+      <div class="token-row">
+        <label for="access">Apify API token</label><button id="erase" hidden>Clear token</button>
+        <div class="secret">${icon('key')}<input id="access" type="password" placeholder="Paste your scoped token" autocomplete="off"
+          autocapitalize="none" spellcheck="false" aria-describedby="memory"></div>
+      </div>
+      <small id="memory">Sent only to Apify after confirmation. Kept in memory for one search. Use a trusted copy.</small>
+      <details class="guide"><summary>Sign up or get a limited Apify token</summary>
+        <ol>
+          <li>Need an account? <a href="https://apify.com/sign-up?fpr=automatic&amp;fp_sid=open-margin" rel="sponsored noopener noreferrer" target="_blank">Sign up for Apify ${icon('external')}</a>. This referral may earn us a commission.</li>
+          <li>In ${link('https://console.apify.com/settings/integrations','Apify Console')}, open <b>Settings → API &amp; Integrations</b> and choose <b>Create a new token</b>.</li>
+          <li>Turn on ${link('https://docs.apify.com/account/api-tokens/limited-permissions','Limit token permissions')}. Grant <b>Run</b> only for <b>${api.actor}</b>. Choose <b>Restricted access</b> under Running Actors.</li>
+          <li>Enable <b>Allow this token to access default run storages</b>. This grants read and write access. Create and copy the token. Revoke it after use.</li>
+        </ol>
+        <button id="to-field">Back to token field</button>
+      </details>
       <div class="location">
         <label>Canadian postal code<input id="postal" autocomplete="off" spellcheck="false" placeholder="M5V 3L9" maxlength="10"></label>
         <label>Radius<select id="radius"><option value="10">10 km</option><option value="25" selected>25 km</option><option value="50">50 km</option></select></label>
       </div>
       <small id="location-error" role="alert"></small>
-      <div class="quote"><div class="row"><b>One run · maximum</b><strong>US$${api.cap}</strong></div>
-        <small>Uses your Apify account. Reading results costs extra. Your postal code goes to Apify and Staples only after confirmation.</small></div>
-      <button class="primary full" id="review">Review search cost ${icon('arrow')}</button>
-      <button id="examples" class="secondary">Back to desk · No token needed</button>`);
-    $('#examples').onclick = close;
-    if (input) {
-      $('#postal').value = input.postalCode;
-      $('#radius').value = input.radiusKm;
+      <button class="primary full" id="review">${icon('search')}Review search cost</button>
+      <small class="price-note">${available ? 'US$'+api.cap+' run cap · Dataset read billed separately' :
+        'Live search requires HTTPS or localhost in a current browser.'}</small>
+      <div class="divider">or</div>
+      <button id="demo">
+        <img src="./art/controller.svg" alt="">
+        <span><b>Try demo · London, ON</b><small>Nov 7, 2026 · No token needed</small></span>${icon('arrow')}
+      </button>
+    </section>`;
+    window.scrollTo(0,0);
+    $('#resume').onclick = () => desk();
+    $('#demo').onclick = () => desk(true);
+    const field = $('#access'), postal = $('#postal'), error = $('#location-error');
+    const reviewButton = $('#review');
+    if (!available) {
+      $('.guide').remove();
+      $('#memory').textContent = 'Use the demo or open the desk to work offline.';
+      for (const el of [field,postal,$('#radius'),reviewButton]) el.disabled = true;
+      return;
     }
-    $('#postal').focus();
-    $('#postal').onkeydown = e => { if (e.key==='Enter') $('#review').click(); };
-    $('#review').onclick = () => {
-      const next = api.plan($('#postal').value,Number($('#radius').value));
-      if (next) return review(next);
-      $('#location-error').textContent = 'Enter a Canadian postal code such as M5V 3L9.';
-      $('#postal').focus();
+    $('#to-field').onclick = () => {
+      $('.guide').open = false;
+      field.focus();
     };
+    function updated() {
+      $('#erase').hidden = !field.value;
+      error.textContent = '';
+    }
+    field.oninput = postal.oninput = updated;
+    $('#erase').onclick = () => { clearField(); field.focus(); };
+    postal.onkeydown = e => { if (e.key==='Enter') reviewButton.click(); };
+    reviewButton.onclick = () => {
+      const input = api.plan(postal.value,Number($('#radius').value));
+      if (!input) {
+        error.textContent = 'Enter a Canadian postal code such as M5V 3L9.';
+        postal.focus();
+      } else if (!validToken()) {
+        error.textContent = 'Enter a scoped token or try the demo without one.';
+        field.focus();
+      } else if (!navigator.onLine) {
+        error.textContent = 'You appear to be offline. Try the demo or reconnect to search.';
+      } else review(input);
+    };
+  }
+
+  function validToken() {
+    return /^[!-~]+$/.test($('#access')?.value.trim() || '');
   }
 
   function review(input) {
     show('Review one search',`
       <div class="source-strip">${icon('pin')}<b>${input.postalCode} · ${input.radiusKm} km</b><button id="edit">Edit</button></div>
+      <p>Check up to 40 clearance products at up to five nearby Staples stores. Your postal code goes to Apify and Staples. Apify retains the run and dataset.</p>
       <div class="quote">
-        <div class="row"><b>Staples Canada · Run cap</b><strong>US$${api.cap}</strong></div>
+        <div class="row"><b>Run cap · Staples</b><strong>US$${api.cap}</strong></div>
         <small>Free plan estimate · US$0.005 to start, even if empty, plus US$0.00075 per row. At ${api.limit} rows that’s US$0.02. Rates can change.</small>
         <div class="row">${link(store+'/pricing','Check rates')}${link(store,'View actor')}</div>
       </div>
@@ -79,32 +139,17 @@ const clearance = (() => {
         <pre>POST https://api.apify.com/v2${esc(api.start)}\n\n${esc(JSON.stringify(input,null,2))}</pre>
         <small>Only this input goes to the actor. Apify stores your run and dataset. Apify sends the postal code to Staples for this lookup.</small>
       </details>
-      <details class="guide"><summary>How to get a scoped Apify token</summary>
-        <ol>
-          <li>Optional · ${link('https://apify.com/sign-up?fpr=automatic&fp_sid=open-margin','Sign up for Apify')}. This referral may earn us a commission.</li>
-          <li>Open ${link('https://console.apify.com/settings/integrations','Settings → API &amp; Integrations')} and choose <b>Create a new token</b>.</li>
-          <li>Turn on ${link('https://docs.apify.com/account/api-tokens/limited-permissions','Limit token permissions')}. Under resource-specific permissions grant <b>Run</b> for <b>${api.actor}</b> only.</li>
-          <li>Enable <b>Allow this token to access default run storages</b>. This grants both read and write access. Create and copy the token. Revoke it after use.</li>
-        </ol>
-      </details>
-      <div class="token-row">
-        <label for="access">Apify token</label><button id="erase">Clear token</button>
-        <input id="access" type="password" placeholder="Paste a dedicated scoped token" autocomplete="off"
-          autocapitalize="none" spellcheck="false" aria-describedby="memory">
-      </div>
-      <small id="memory">Use a trusted copy. Only api.apify.com receives the token. Held in memory for one search or until you close or reload.</small>
       <label class="consent"><input id="consent" type="checkbox">I authorize one run on my account and the separate dataset read.</label>
       <button class="primary full" id="start" disabled>Start one run · US$${api.cap} cap</button>`);
-    const field = $('#access'), confirm = $('#consent'), start = $('#start');
-    const validate = () => { start.disabled = !confirm.checked || !/^[!-~]+$/.test(field.value.trim()); };
-    field.oninput = confirm.onchange = validate;
-    $('#erase').onclick = () => { clearField(); confirm.checked=false; validate(); field.focus(); };
-    $('#edit').onclick = () => setup(input);
+    const confirm = $('#consent'), start = $('#start');
+    const validate = () => { start.disabled = !confirm.checked || !validToken(); };
+    confirm.onchange = validate;
+    $('#edit').onclick = () => { close(); $('#postal').focus(); };
     start.onclick = () => {
       validate();
       if (active || start.disabled) return;
       start.disabled = true;
-      execute(input,field.value.trim());
+      execute(input,$('#access').value.trim());
     };
   }
 
@@ -123,6 +168,9 @@ const clearance = (() => {
   }
 
   async function execute(input,token) {
+    // Leave setup before starting. No entered search fields enter desk storage.
+    state.view = 'local';
+    desk();
     const controller = new AbortController();
     active = controller;
     show('Searching Staples',`
@@ -185,5 +233,7 @@ const clearance = (() => {
       add(rows);
     };
   }
-  return {open:()=>setup()};
+  return {open:setup};
 })();
+
+if (!hasDesk) clearance.open();

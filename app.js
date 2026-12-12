@@ -1,6 +1,7 @@
 'use strict';
 
 const paths = {
+  key:'M14 3a6 6 0 1 1-1 11L10 17H7v3H3v-4l7-7a6 6 0 0 1 4-6ZM17 7h.1',
   search:'M18 10a8 8 0 1 1-16 0 8 8 0 1 1 16 0M16 16l6 6',
   store:'M3 10v11h18V10M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0ZM9 21v-6h6v6',
   box:'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M8 4.5l9 5V13',
@@ -33,7 +34,7 @@ const link = (url, name) => `<a href="${esc(url)}" target="_blank" rel="noopener
 const storageKey = 'open-margin.v2';
 const initial = () => ({ view:'local', local:'controller', sourcing:samples.offers[0].id,
   own:[], saved:[], forms:{}, quantity:'1', rate:'' });
-let state = initial(), persistent = true;
+let state = initial(), persistent = true, hasDesk = false;
 try {
   const latest = localStorage.getItem(storageKey);
   const stored = JSON.parse(latest ?? localStorage.getItem('open-margin.v1'));
@@ -53,7 +54,10 @@ try {
     && [...samples.local,...stored.own].some(p=>p.id===stored.local)
     && samples.offers.some(p=>p.id===stored.sourcing)
     && samples.offers.every(p=>p.variants[stored.forms[p.id] ?? 0])
-    && stored.saved.every(id=>[...samples.local,...stored.own,...samples.offers].some(p=>p.id===id))) state = stored;
+    && stored.saved.every(id=>[...samples.local,...stored.own,...samples.offers].some(p=>p.id===id))) {
+    state = stored;
+    hasDesk = true;
+  }
 } catch { persistent = false; }
 
 const sourcing = () => state.view === 'sourcing';
@@ -86,9 +90,11 @@ function toast(message) {
 }
 
 function render() {
+  document.body.classList.remove('welcome');
+  hasDesk = true;
   const item = current(), imp = sourcing();
   $('#top').innerHTML = `
-    <div class="brand"><img src="./art/mark.svg" alt="">Open Margin</div>
+    <button class="brand" data-act="home" aria-label="Open Margin · Back to welcome" title="Back to welcome"><img src="./art/mark.svg" alt="">Open Margin</button>
     <nav aria-label="Workspace">
       <button data-view="local" aria-pressed="${!imp}">${icon('store')}Local clearance</button>
       <button data-view="sourcing" aria-pressed="${imp}">${icon('box')}Import sourcing</button>
@@ -365,7 +371,7 @@ function confirmDelete(all) {
 }
 document.addEventListener('click',e=>{
   const btn = e.target.closest('button');
-  if (!btn || btn.closest('form') || e.composedPath().includes($('#lookup'))) return;
+  if (!btn || btn.id==='resume' || btn.closest('#welcome,form') || e.composedPath().includes($('#lookup'))) return;
   const { act, view, item, match, open, drop:remove } = btn.dataset;
   const i = current(), v = form(i);
   if (view) state.view = view;
@@ -381,6 +387,7 @@ document.addEventListener('click',e=>{
     case 'close': return modal.close();
     case 'add': return newItem();
     case 'upload': return upload();
+    case 'home':
     case 'search': return clearance.open();
     case 'list': return shortlist();
     case 'export': return download();
@@ -433,7 +440,7 @@ document.addEventListener('input',e=>{
   } else form(current())[k] = e.target.value;
   refresh();
 });
-render();
+if (hasDesk) render();
 if (location.protocol !== 'file:' && 'serviceWorker' in navigator) {
   navigator.serviceWorker.register('./sw.js').catch(()=>toast('Offline reload unavailable'));
 }

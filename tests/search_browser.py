@@ -11,7 +11,7 @@ from browser import Handler, PREFIX, ThreadingHTTPServer
 
 
 def exercise_search(browser, url, width):
-    context = browser.new_context(viewport={'width':width,'height':830},
+    context = browser.new_context(viewport={'width':width,'height':640 if width==320 else 830},
                                   is_mobile=width<600, has_touch=width<600)
     page = context.new_page()
     page.set_default_timeout(6000)
@@ -108,44 +108,69 @@ def exercise_search(browser, url, width):
             page.screenshot(path=str(Path(sys.argv[1])/f'{name}-{width}.png'))
 
     def review():
-        click('[data-act="search"]')
+        if not page.is_visible('#welcome'):
+            click('[data-act="search"]')
+        assert not page.input_value('#access')
+        page.fill('#access',token)
         page.fill('#postal','n6a1a1')
         click('#review')
         assert page.is_disabled('#start')
         assert 'maxTotalChargeUsd=0.02' in page.text_content('#lookup pre')
         assert 'N6A 1A1' in page.text_content('#lookup pre')
-        page.fill('#access',token)
-        assert page.is_disabled('#start')
         page.check('#consent')
 
     def start():
         # Simulate a double tap on the original control.
         page.eval_on_selector('#start','el => { el.click(); el.click(); }')
 
-    shot('desk')
-    click('[data-item="printer"]')
-    click('[data-act="search"]')
-    shot('postal')
+    assert page.is_visible('#access') and page.is_visible('#demo')
+    assert page.evaluate("document.querySelector('#demo').getBoundingClientRect().bottom <= innerHeight")
+    assert page.get_attribute('#access','type')=='password'
+    assert page.get_attribute('#access','autocomplete')=='off'
+    shot('first-visit')
+    click('.guide summary')
+    assert page.get_attribute('.guide a','href')=='https://apify.com/sign-up?fpr=automatic&fp_sid=open-margin'
+    assert 'commission' in page.inner_text('.guide')
+    assert 'automatic/staples-ca-store-stock' in page.inner_text('.guide')
+    assert 'Restricted access' in page.inner_text('.guide')
+    shot('guide')
+    click('#to-field')
+    assert page.evaluate("document.activeElement.id==='access'")
     page.fill('#postal','bad')
     click('#review')
-    assert page.inner_text('#location-error')
-    click('#dismiss')
-    review()
-    click('#erase')
-    assert not page.input_value('#access') and page.is_disabled('#start')
-    shot('review')
-    page.fill('#access',token)
-    page.reload()
-    click('[data-act="search"]')
+    assert 'postal code' in page.inner_text('#location-error')
     page.fill('#postal','N6A 1A1')
     click('#review')
+    assert 'token' in page.inner_text('#location-error')
+    page.fill('#access',token)
+    click('#erase')
+    assert not page.input_value('#access') and not page.is_visible('#erase')
+    page.fill('#access',token)
+    page.reload()
+    assert not page.input_value('#access')
+    review()
+    shot('review')
+    click('#edit')
+    assert not page.input_value('#access')
+    review()
+    page.keyboard.press('Escape')
+    assert not page.input_value('#access')
+    check_private()
+    page.fill('#access',token)
+    click('#demo')
+    assert not page.locator('#access').count()
+    assert 'Nov 7, 2026' in page.inner_text('.meta')
+    shot('desk')
+    click('[data-item="printer"]')
+    click('[data-act="home"]')
     assert not page.input_value('#access')
     page.fill('#access',token)
-    click('#edit')
-    click('#review')
-    assert not page.input_value('#access')
-    page.keyboard.press('Escape')
+    click('#resume')
+    assert 'Store 9' in page.inner_text('.stock')
+    page.reload()
     assert not page.locator('#access').count()
+    assert 'Store 9' in page.inner_text('.stock')
+    check_private()
     assert not calls
     review()
     assert not calls
@@ -213,7 +238,7 @@ if __name__=='__main__':
         chrome=pw.chromium.launch(channel='chrome',headless=True,
                  args=['--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1'])
         try:
-            for width in [1366,390]:
+            for width in [1366,390,320]:
                 exercise_search(chrome,f'http://127.0.0.1:{server.server_port}{PREFIX}',width)
         finally:
             chrome.close()

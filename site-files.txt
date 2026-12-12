@@ -9,3 +9,4 @@ art/controller.svg
 art/printer.svg
 staples.js
 search.js
+art/district.svg

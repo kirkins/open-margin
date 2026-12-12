@@ -4,11 +4,13 @@ Open Margin helps you compare clearance prices and supplier offers in your brows
 
 **Planned demo · not yet live** — [kirkins.github.io/open-margin/](https://kirkins.github.io/open-margin/)
 
-Once published, open the link and choose **Local clearance** or **Import sourcing**. No installation, account or API key is required. The first successful load caches the desk for offline use at the same address.
+Once published, open the link and choose **Try demo · London, ON** for the November 7, 2026 examples. No installation, account or API key is required for the demo. The first successful load caches the desk for offline use at the same address.
 
-The demo uses dated examples, your manual entries and files you choose. Calculations and imports run locally. **Search Staples** is an optional paid lookup using your own Apify account. Opening the app, reviewing a search and using the calculators never start a run.
+The demo uses dated examples, your manual entries and files you choose. Calculations and imports run locally. The welcome screen offers an optional paid Staples Canada lookup using your own Apify account. Opening the app, reviewing a search and using the calculators never start a run.
 
 ## Try the desk
+
+**Open desk** skips setup for manual entry, local JSON import and supplier comparison. Returning visitors go directly to their last desk when browser storage is available. Select the **Open Margin** logo or **Search Staples** to reopen the welcome screen. **Resume desk** keeps your current selection. **Try demo** selects the first London sample without deleting saved items or estimates. Only Staples Canada supports live search.
 
 - **Local clearance** opens a dated London, Ontario sample. Compare the Razer controller or HP printer with the linked asking price. Inspect the comparison evidence, then accept, reject or leave the model uncertain. Reject hides the gap. Accept records only your judgment. The gap is the asking price less the Staples online price, before costs. No completed sale or current stock is established.
 - **Add item** lets you evaluate a product of your own in CAD. Use the actual checkout price when available. Enter a resale estimate and flat amounts per item for fees, shipping, purchase tax, travel, returns and any other costs. Blank means unknown. The zero-fill button explicitly sets remaining blank expenses to zero. Estimated net subtracts expenses and buy price from expected resale. Maximum buy price subtracts expenses and target profit from expected resale. A negative ceiling means even a free item misses the target.
@@ -17,10 +19,10 @@ The demo uses dated examples, your manual entries and files you choose. Calculat
 
 ## Optional Staples search
 
-1. Open **Local clearance → Search Staples** on HTTPS or localhost. Choose a Canadian postal code and radius, then **Review search cost**. Expand **Exact request to Apify** to inspect the input and limits. Edit or close at no charge.
+1. Open the welcome screen on HTTPS or localhost. From the desk, choose **Local clearance → Search Staples**. Expand **Sign up or get a limited Apify token** for the setup guide.
 2. Use a trusted copy. If you need an account, [sign up for Apify](https://apify.com/sign-up?fpr=automatic&fp_sid=open-margin). This optional referral may earn us a commission. We also earn from paid use of our actor.
-3. In [Apify Console → Settings → API & Integrations](https://console.apify.com/settings/integrations), choose **Create a new token**. Enable [Limit token permissions](https://docs.apify.com/account/api-tokens/limited-permissions). Under resource-specific permissions grant **Run** only for `automatic/staples-ca-store-stock`. Enable **Allow this token to access default run storages** to read results. This also grants write access to those storages. Create and copy the dedicated token.
-4. Paste it in **Apify token**. Review the charge, check the authorization box and choose **Start one run**. The actor uses your postal code for the Staples lookup. Apify retains the run, input and dataset according to your account settings.
+3. In [Apify Console → Settings → API & Integrations](https://console.apify.com/settings/integrations), choose **Create a new token**. Enable [Limit token permissions](https://docs.apify.com/account/api-tokens/limited-permissions). Under resource-specific permissions grant **Run** only for `automatic/staples-ca-store-stock`. Under **Running Actors**, choose **Restricted access**. Enable **Allow this token to access default run storages** to read results. This also grants write access to those storages. Create and copy the dedicated token.
+4. Paste it in **Apify API token**. Enter a Canadian postal code, choose a radius and select **Review search cost**. Expand **Exact request to Apify** to inspect the input and limits. Review is free. To authorize the search, check the consent box and choose **Start one run**. The actor uses your postal code for the Staples lookup. Apify retains the run, input and dataset according to your account settings.
 5. Review the returned rows and add only the ones you want. The app keeps the newest valid observation per SKU and store within that response, requires explicit clearance and positive stock, and excludes missing or non-CAD prices. A result is a dated observation. A limited or empty search cannot establish that nothing is available. Verify the in-store price. Selected items carry run and dataset IDs into the desk and CSV. Treat those IDs as private. Revoke the token after use.
 
 ### Charges and interruption
@@ -33,7 +35,7 @@ A confirmation permits one start request, status checks for that run, and one re
 
 ### Token handling
 
-The token stays in memory for one search. Clear it before submission with **Clear token**, edit the location, close the dialog or reload. Submission clears the field immediately. Requests use only the Authorization header at `https://api.apify.com`, omit cookies, refuse redirects and bypass caching. The service worker handles only listed static assets. The app excludes the token from URLs, logs, storage and exports. Extensions, compromised scripts and password managers can observe browser input. Use a dedicated limited token on a copy you trust, and decline any offer to save it.
+The token stays in memory for one search. **Clear token**, **Try demo**, opening the desk, editing or dismissing the review, and reloading all clear the token. Submission clears the field immediately. Requests use only the Authorization header at `https://api.apify.com`, omit cookies, refuse redirects and bypass caching. The service worker handles only listed static assets. The app excludes the token from URLs, logs, storage and exports. Extensions, compromised scripts and password managers can observe browser input. Use a dedicated limited token on a copy you trust, and decline any offer to save it.
 
 ## Load your Staples export
 
@@ -86,4 +88,4 @@ python3 -B tests/browser.py
 python3 -B tests/search_browser.py
 ```
 
-The search suite intercepts API requests, blocks external DNS and uses a generated test string. It checks the cap, request counts, cancellation, credential handling, filtering, deduplication and export. Live Apify execution and billing have not been tested. Pass an existing directory to either browser script to save screenshots. Test-only inputs exercise arithmetic and validation. They are separate from the shipped observations.
+The search suite intercepts API requests, blocks external DNS and uses a generated test string. It checks first-visit setup, saved desk access, the cap, request counts, cancellation, credential handling, filtering, deduplication and export. Live Apify execution and billing have not been tested. Pass an existing directory to either browser script to save screenshots. Test-only inputs exercise arithmetic and validation. They are separate from the shipped observations.

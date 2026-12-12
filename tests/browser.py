@@ -28,7 +28,7 @@ class Handler(SimpleHTTPRequestHandler):
 
 def exercise(browser, url, width):
     mobile = width < 600
-    context = browser.new_context(viewport={'width': width, 'height': 844 if mobile else 920},
+    context = browser.new_context(viewport={'width': width, 'height': 640 if width==320 else 844 if mobile else 920},
                                   is_mobile=mobile, has_touch=mobile)
     p = context.new_page()
     p.set_default_timeout(4000)
@@ -55,6 +55,10 @@ def exercise(browser, url, width):
     def contains(selector, text):
         assert text in p.inner_text(selector), p.inner_text(selector)
 
+    contains('#demo','Nov 7, 2026')
+    assert p.is_visible('#access') and not p.input_value('#access')
+    shot('welcome')
+    click('#demo')
     contains('.gap', '$70.03')
     shot('local')
     click('[data-match="Reject"]')
@@ -73,6 +77,14 @@ def exercise(browser, url, width):
     contains('.stock', 'Store 9')
     contains('#results', '—')
     shot('printer')
+    click('[data-act="home"]')
+    contains('#resume','Resume desk')
+    click('#resume')
+    contains('.gap','$65.02')
+    p.reload()
+    assert not p.locator('#welcome').count()
+    contains('.gap','$65.02')
+    contains('.count','1')
     click('[data-item="controller"]')
     contains('#results', '$28.67')
     click('[data-act="add"]')
@@ -118,6 +130,9 @@ def exercise(browser, url, width):
     fill('quantity','3')
     contains('#results','—')
     fill('quantity','2')
+    contains('#results','¥9.00')
+    click('[data-act="home"]')
+    click('#resume')
     contains('#results','¥9.00')
     click('[data-act="save"]')
     click('[data-item="950407086235"]')
